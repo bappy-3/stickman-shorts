@@ -28,7 +28,7 @@ If the skill doesn't show up, run `/reload-plugins` or restart Claude Code.
 
 Claude asks two things, then makes the video:
 1. **Size:** Shorts (vertical 9:16) or normal video (horizontal 16:9)
-2. **Length:** 20, 35, 60 seconds or custom
+2. **Length:** 30 sec, 1 min, 1.5 min, 2 min or custom
 
 You get `video.mp4`, `cover.jpg` and a caption for your post.
 

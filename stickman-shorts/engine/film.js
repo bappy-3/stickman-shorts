@@ -1,5 +1,5 @@
 // Timeline, camera, effects, on-screen text and frame loop. Every frame is a pure function of time.
-import { PI, clamp, lerp, smooth, hash, css, mix, rgb, INK, MOODS, blendMood, makeView, makePen, PROPS, PROP_H, SETS } from './world.js';
+import { PI, clamp, lerp, smooth, hash, css, mix, rgb, INK, MOODS, blendMood, makeView, makePen, PROPS, PROP_H, SETS, drawFoot } from './world.js';
 import { ACT, EMO, STRIDE, SPEED, parseLook, crowdLook, solve, toWorld, blendPose, drawFigure, drawShadow } from './actors.js';
 import { renderAudio, SFX } from './audio.js';
 
@@ -176,7 +176,7 @@ function actorAt(name, t) {
     cycle = age * rate / STRIDE[k.action] * PI * 2;
   }
   let pose = ACT[k.action](age, cycle), angle = faceAngle(k, pos, t);
-  if (k.action === 'sleep' || k.action === 'wake') angle = PI; // head on the pillow
+  if (k.action === 'sleep' || k.action === 'wake') angle = 0; // head on the pillow
   const prev = keys[i - 1], blend = (t - k.since) / .28;
   if (prev && blend < 1 && !(k.shot.cut && k.t0 === k.shot.t0) && dist(prev.to, k.from) < .5 && prev.action !== k.action) {
     pose = blendPose(ACT[prev.action](k.t0 - prev.since, 0), pose, smooth(blend));
@@ -456,6 +456,7 @@ function render(t) {
       const pos = posAt(k, at), type = name.split('#')[0];
       const st = { t: at - k.since, verb: k.verb, color: k.color };
       let over;
+      if (pos[1] < .1 && view.depth(...pos) < cam.dist + 30) drawFoot(spen, type, pos[0], pos[2], k.size);
       add(pos[0], pos[1], pos[2], () => { over = PROPS[type](pen, pos[0], pos[1], pos[2], k.size, st); });
       // blankets cover whoever lies in the bed
       if (type === 'bed') add(pos[0], pos[1], pos[2], () => over?.(), -.5);
@@ -478,13 +479,14 @@ function render(t) {
       const mv = Math.max(0, at - start), x = hx + k.offset[0] + k.vel[0] * mv, z = hz + k.offset[1] + k.vel[1] * mv;
       if (c.seat) {
         let over;
+        if (view.depth(hx, 0, hz) > 1 && view.depth(hx, 0, hz) < cam.dist + 30) drawFoot(spen, c.seat, hx, hz, 1);
         add(hx, 0, hz, () => { over = PROPS[c.seat](pen, hx, 0, hz, 1, { t: at, verb: '', color: null }); });
         if (c.seat === 'bed') add(hx, 0, hz, () => over?.(), -.5);
       }
       const vel = Math.hypot(...k.vel);
       let pose = ACT[k.action](age + hash(id + 2) * (age > 1.5 ? 3 : 0), STRIDE[k.action] ? (age * (vel || SPEED[k.action]) / STRIDE[k.action] + hash(id + 4)) * PI * 2 : 0);
       if (prev && at - start < .3) pose = blendPose(ACT[prev.action](start - prev.t0, 0), pose, smooth((at - start) / .3));
-      const inSeat = c.seat && seated(k.action), angle = inSeat && (k.action === 'sleep' || k.action === 'wake') ? PI : vel > .05 ? Math.atan2(k.vel[1], k.vel[0]) : DIRS[k.face];
+      const inSeat = c.seat && seated(k.action), angle = inSeat && (k.action === 'sleep' || k.action === 'wake') ? 0 : vel > .05 ? Math.atan2(k.vel[1], k.vel[0]) : DIRS[k.face];
       const look = crowdLook(id);
       const px = inSeat ? (k.action === 'sit' || k.action === 'phone' ? x - .15 : x) : x, pz = inSeat ? z : c.seat ? z - .85 : z;
       person([px, 0, pz], pose, angle, look, { emo: k.emo, speed: vel, phone: k.phone, noShadow: inSeat }, -.25);

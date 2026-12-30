@@ -179,8 +179,9 @@ def check(story):
     total = sum(max(.8, float(s.get('t') or 3)) for s in shots)
     if not shots[0].get('card'):
         notes.append('shot 1 has no "card": the hook needs a title that reads with the sound off')
-    if total > 90:
-        notes.append('video is %.0fs; shorts hold attention best at 20-60s' % total)
+    want = float(story.get('length') or 0)
+    if want and abs(total - want) > max(2, want * .05):
+        notes.append('shots add up to %.0fs but "length" is %.0fs: change shot "t" values or add shots' % (total, want))
     start = 0.0
     for i, shot in enumerate(shots, 1):
         length = max(.8, float(shot.get('t') or 3))

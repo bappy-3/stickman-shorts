@@ -10,7 +10,7 @@ You write one small `story.json`. The bundled engine does everything else: drawi
 ## 1. Ask size and length first
 Ask both in one message (use the question tool if there is one). Skip what the user already told you; "short", "reel" or "TikTok" means Shorts.
 1. **Size:** Shorts, vertical 9:16 (recommended) or normal 16:9 → `"format":"shorts"` / `"normal"`
-2. **Length:** 20 s · 35 s (recommended) · 60 s · custom
+2. **Length:** 30 sec · 1 min · 1.5 min · 2 min · custom → the shot `t` values must add up to it
 No idea given? Ask for it too, and offer to surprise them. Then work without further questions.
 
 ## 2. Write the story
@@ -25,9 +25,19 @@ These are silent-film stories: the picture tells it, a few words hit hard.
 | act | 70-90% | The hero does one big physical thing |
 | payoff | 90-100% | `end` line, or loop back to the first image |
 
+
+| length | shots | beyond 30 s |
+|---|---|---|
+| 30 s | 7-9 | one pass through the beats |
+| 60 s | 14-17 | a second attempt in `resist` and `cost` |
+| 90 s | 21-25 | two waves of cost and action, 2 sets |
+| 120 s | 28-33 | three waves, 2-3 sets, a new surprise every 20 s |
+
+Custom: about one shot per 4 s.
+
 - One metaphor you can draw (waiting for a train that never comes, a floe cracking under sofas). One hero, one crowd, one side character at most.
 - Card: two lines of 3-4 words, `/` splits them. Sign: the excuse or the clock, 1-4 words.
-- Bubbles: under 34 characters, 3-6 in the whole video.
+- Bubbles: under 34 characters, about one every 8 s.
 - Turn the `mood` at the turning point (warm `dusk` > cold `night`, or `day` > `dark` > `red`), and switch `music` with it.
 - Invent original characters and plots. Do not copy an existing video or character. Keep it kid-safe: tension yes, gore no.
 
@@ -35,7 +45,7 @@ These are silent-film stories: the picture tells it, a few words hit hard.
 Read `examples/last-train.json` once if you have not used this skill in the conversation; it is a complete 38 s film.
 
 ```json
-{"title":"...","format":"shorts","set":"station","mood":"dusk","music":"calm",
+{"title":"...","format":"shorts","length":60,"set":"station","mood":"dusk","music":"calm",
 "cast":{"mo":"hero scarf#ffc93c","old":"person beanie#8a90a8"},
 "shots":[
 {"t":3.5,"card":"THEY ALL WAITED/FOR SOMEDAY.","sign":"NEXT TRAIN: SOMEDAY",
@@ -84,7 +94,7 @@ python3 SKILL_DIR/scripts/make.py story.json --render   # video.mp4, cover.jpg, 
 ```
 1. Fix every `FIX:` line in one edit, then preview again.
 2. Look at `sheet.jpg` once: does frame 1 grip with the sound off, is the hero in frame and unobstructed, does the turn read? Fix what fails. `--stills 4.5,12` shows single frames full size.
-3. Render: about 3-5 minutes per 40 s on a laptop. If commands time out, add `--budget 240` and repeat while it prints `PAUSED`.
+3. Render: about 3-5 minutes per 40 s on a laptop, so 10-15 minutes for 2 minutes. If commands time out, add `--budget 240` and repeat while it prints `PAUSED`.
 4. Give the user `video.mp4`, `cover.jpg` and the text in `post.txt`. In one line, offer a change of twist, music or length.
 
 For changes, edit only the affected shots and render again.
