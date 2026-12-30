@@ -1,0 +1,18 @@
+{
+  "name": "bappy-3",
+  "description": "Animated stickman story video maker for Claude",
+  "owner": { "name": "bappy-3", "url": "https://github.com/bappy-3" },
+  "plugins": [
+    {
+      "name": "stickman-shorts",
+      "source": "./stickman-shorts",
+      "skills": ["./"],
+      "description": "Turns a one-line idea into a finished animated stickman story video with shadows, crowds, speech bubbles, music and sound effects.",
+      "author": { "name": "bappy-3", "url": "https://github.com/bappy-3" },
+      "homepage": "https://github.com/bappy-3/stickman-shorts",
+      "repository": "https://github.com/bappy-3/stickman-shorts",
+      "license": "MIT",
+      "keywords": ["video", "shorts", "animation", "stickman", "storytelling"]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Day One",
+  "format": "normal",
+  "set": "field",
+  "mood": "dawn",
+  "music": "hopeful",
+  "cast": { "ren": "hero cap#3f8cff" },
+  "shots": [
+    {
+      "t": 4,
+      "card": "IT LOOKED LIKE/NOTHING.",
+      "who": { "ren": "-.8,0 water happy face:right", "sprout": "0,0", "bucket": "-.55,-.5" },
+      "cam": "full ren sprout push"
+    },
+    {
+      "t": 3.5,
+      "sign": "DAY 100",
+      "who": { "ren": "sad stand", "sprout": "", "bucket": "" },
+      "cam": "mid ren sprout"
+    },
+    {
+      "t": 4.5,
+      "sign": "DAY 900",
+      "mood": "dawn>day",
+      "sfx": "riser@0",
+      "who": { "ren": "| @1.2 -.8,0>-2.6,0 walk shock face:left | @2.8 stand shock look:tree", "tree": ".8,.6 grow" },
+      "cam": "wide ren tree crane"
+    },
+    {
+      "t": 4,
+      "end": "KEEP WATERING.",
+      "who": { "ren": "-.9,.2 sit happy face:front", "tree": ".8,.6", "bench": "-.75,.2" },
+      "cam": "full ren tree front pull"
+    }
+  ],
+  "post": "Keep watering. 🌱\n\n#stickman #animation #mindset"
+}

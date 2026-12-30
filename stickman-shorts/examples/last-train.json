@@ -1,0 +1,136 @@
+{
+  "title": "The Someday Train",
+  "format": "shorts",
+  "set": "station",
+  "mood": "dusk",
+  "music": "calm",
+  "cast": {
+    "mo": "hero scarf#ffc93c",
+    "old": "person beanie#8a90a8 skin#c9ccda"
+  },
+  "shots": [
+    {
+      "t": 3.5,
+      "card": "THEY ALL WAITED/FOR SOMEDAY.",
+      "sign": "NEXT TRAIN: SOMEDAY",
+      "who": {
+        "crowd:waiting": "bench 4x22 at=-3.4,2.2 gap=2.3,2.4 phone +phone closed",
+        "mo": "-.4,0 phone +phone neutral face:right",
+        "bench": "-.25,0",
+        "old": "-3.2,0 sit sleepy face:right",
+        "bench#2": "-3.05,0"
+      },
+      "cam": "wide mo push | @1.8 full mo"
+    },
+    {
+      "t": 4,
+      "sign": "NEXT TRAIN: SOMEDAY",
+      "say": ["@.3 crowd:waiting: Any minute now...", "@2.3 old: I said that too."],
+      "who": {
+        "crowd:waiting": "",
+        "mo": "| @2.8 sit - worried look:old",
+        "bench": "",
+        "old": "| @2 sit sad look:mo",
+        "bench#2": ""
+      },
+      "cam": "mid mo | @2.1 mid old mo"
+    },
+    {
+      "t": 4,
+      "sfx": "heartbeat@.4 gasp@1.6",
+      "who": {
+        "crowd:waiting": "",
+        "mo": "| @1.4 stand shock look:old",
+        "bench": "",
+        "old": "stand sad | @1.2 -3.2,0>-3.6,0 walk sad face:left",
+        "bench#2": ""
+      },
+      "cam": "full old mo push"
+    },
+    {
+      "t": 4,
+      "mood": "dusk>night",
+      "music": "tense",
+      "say": "@2.4 mo: How long did you wait?",
+      "who": {
+        "crowd:waiting": "",
+        "mo": "-.4,0>-2.4,0 walk worried | @2.2 stand worried look:old",
+        "bench": "",
+        "old": "-3.6,0 stand sad look:mo",
+        "bench#2": ""
+      },
+      "cam": "mid mo old side"
+    },
+    {
+      "t": 3.5,
+      "say": "@.4 old: Forty years.",
+      "fx": "flash@1.5",
+      "who": {
+        "crowd:waiting": "",
+        "mo": "stand shock",
+        "bench": "",
+        "old": "stand cry",
+        "bench#2": ""
+      },
+      "cam": "close old cut | @2 close mo cut"
+    },
+    {
+      "t": 4.5,
+      "music": "hopeful",
+      "sfx": "riser@0",
+      "say": "@2.3 mo: Then I'll walk.",
+      "who": {
+        "crowd:waiting": "",
+        "mo": "stand determined face:right | @1.2 -2.4,0>-1.6,-4.2 walk determined",
+        "bench": "",
+        "old": "stand worried look:mo",
+        "bench#2": ""
+      },
+      "cam": "full mo push | @2 mid mo"
+    },
+    {
+      "t": 5,
+      "sfx": "wind@.2",
+      "who": {
+        "crowd:waiting": "",
+        "mo": "-1.6,-4.2>9,-4.2 run determined face:right",
+        "bench": "",
+        "old": "stand shock look:mo",
+        "bench#2": ""
+      },
+      "cam": "full mo side | @2.5 wide mo pull"
+    },
+    {
+      "t": 4.5,
+      "mood": "night>dawn",
+      "say": ["@.3 old: Wait for me!"],
+      "sfx": "murmur@1.2",
+      "fx": "shake@1.8",
+      "who": {
+        "crowd:waiting": "| @1.4 stand shock wave=.07 - | @2.6 run determined move=3,0 wave=.07",
+        "mo": "9,-4.2>13,-4.2 walk happy",
+        "bench": "",
+        "old": "-3.6,0>-1,-4 run determined",
+        "bench#2": ""
+      },
+      "cam": "full old | @1.7 wide old crane"
+    },
+    {
+      "t": 5,
+      "mood": "dawn",
+      "music": "epic",
+      "end": "SOMEDAY/IS A PLACE.",
+      "button": "FOLLOW",
+      "sfx": "cheer@.2",
+      "who": {
+        "crowd:waiting": "run happy",
+        "mo": "13,-4.2>20,-4.2 run happy",
+        "bench": "",
+        "old": "8,-4.2>15,-4.2 run happy",
+        "bench#2": ""
+      },
+      "cam": "wide mo high pull"
+    }
+  ],
+  "post": "Someday is not on the timetable. 🚉\n\nWhat are you still waiting for?\n\n#stickman #animation #mindset #discipline #shorts"
+}

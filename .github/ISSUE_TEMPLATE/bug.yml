@@ -1,0 +1,29 @@
+name: Bug report
+description: Something broke or looks wrong
+labels: [bug]
+body:
+  - type: dropdown
+    id: format
+    attributes:
+      label: Which size?
+      options: [Shorts (vertical), Normal (horizontal)]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where did you run it?
+      placeholder: claude.ai, Claude Code on Windows 11, ...
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Error message, story.json or screenshot
+      description: Remove anything private first.

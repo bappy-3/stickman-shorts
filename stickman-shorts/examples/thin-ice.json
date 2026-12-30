@@ -1,0 +1,102 @@
+{
+  "title": "Thin Ice",
+  "format": "shorts",
+  "set": "ice",
+  "mood": "day",
+  "music": "calm",
+  "accent": "#5fd0ff",
+  "cast": {
+    "pip": "hero kid beanie#ff5a4d",
+    "dan": "person cap#8a90a8 skin#c9ccda"
+  },
+  "shots": [
+    {
+      "t": 4,
+      "card": "NOBODY HEARD/THE ICE CRACK.",
+      "who": {
+        "crowd:comfy": "sofa 4x8 at=-4,2.4 gap=2.7,2.3 sit happy face:front",
+        "pip": "-.6,0 stand happy face:right"
+      },
+      "cam": "wide pip push | @2.4 full pip"
+    },
+    {
+      "t": 4,
+      "sfx": "crack@.5",
+      "fx": "shake@.5",
+      "music": "tense",
+      "who": { "crowd:comfy": "", "pip": "| @.6 gasp shock | @1.8 crouch worried" },
+      "cam": "full pip | @1.8 mid pip low"
+    },
+    {
+      "t": 4.5,
+      "say": ["@.4 pip: Did you hear that?", "@2.4 dan: Relax. It's fine."],
+      "who": {
+        "crowd:comfy": "",
+        "pip": "-.6,0>-2.2,.6 walk worried | @1.4 -2.2,.6 stand worried look:dan",
+        "dan": "-3.4,.6 sit sleepy face:right",
+        "sofa": "-3.25,.6"
+      },
+      "cam": "full pip dan | @2.3 mid dan pip"
+    },
+    {
+      "t": 4.5,
+      "mood": "day>dark",
+      "sfx": "crack@.3 riser@.6 crack@2.6",
+      "fx": "shake@2.6",
+      "who": {
+        "crowd:comfy": "",
+        "pip": "-2.2,.6 reach determined look:dan",
+        "dan": "sit angry",
+        "sofa": "-3.25,.6"
+      },
+      "cam": "mid pip dan push | @2.6 close pip cut"
+    },
+    {
+      "t": 4,
+      "mood": "dark>red",
+      "music": "epic",
+      "say": "@.3 pip: MOVE! NOW!",
+      "sfx": "crack@1.2 splash@2",
+      "who": {
+        "crowd:comfy": "| @1.3 stand shock wave=.08 - | @2.4 run worried move=2.6,0 wave=.06",
+        "pip": "-2.2,.6 shout determined face:right",
+        "dan": "| @1.3 stand shock",
+        "sofa": "-3.25,.6"
+      },
+      "cam": "mid pip | @1.3 wide pip high pull"
+    },
+    {
+      "t": 4.5,
+      "mood": "red>night",
+      "sfx": "splash@.2 wind@1",
+      "who": {
+        "crowd:comfy": "run",
+        "pip": "-2.2,.6>6,.6 run determined face:right",
+        "dan": "-3.4,.6>4,1.4 run scared",
+        "sofa": "-3.25,.6"
+      },
+      "cam": "full pip side"
+    },
+    {
+      "t": 5,
+      "mood": "night>dawn",
+      "music": "hopeful",
+      "say": "@.5 dan: You saved us.",
+      "who": {
+        "crowd:comfy": "stand happy face:front",
+        "pip": "6,.6 stand happy look:dan | @2.6 wave happy face:front",
+        "dan": "4,1 stand sad look:pip | @2.6 cheer happy",
+        "sofa": "-3.25,.6"
+      },
+      "cam": "full pip dan push | @2.6 wide pip crane"
+    },
+    {
+      "t": 3.5,
+      "end": "BE THE ONE/WHO LISTENS.",
+      "fx": "confetti@.2",
+      "who": { "crowd:comfy": "cheer happy", "pip": "cheer grin", "dan": "cheer happy", "sofa": "-3.25,.6" },
+      "cam": "full pip low pull"
+    }
+  ],
+  "post": "The loudest warning is usually a quiet one. 🧊\n\nWho would you pull off the couch?\n\n#stickman #animation #mindset #shorts"
+}
