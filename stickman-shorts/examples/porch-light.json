@@ -1,0 +1,62 @@
+{
+  "title": "The Porch Light",
+  "format": "shorts",
+  "length": 36,
+  "voice": "narrator2",
+  "set": "street",
+  "mood": "night",
+  "music": "sad",
+  "cast": {
+    "old": "person bun#e8e4ee shirt#8a5a9a pants#3a3550 voice:grandma",
+    "sam": "hero cap#ff7a3d shirt#3f8cff pants#2f3550 bag voice:man"
+  },
+  "shots": [
+    {
+      "card": "SHE LEFT IT ON/EVERY NIGHT.",
+      "say": "For eleven years, she left *one light* on.",
+      "who": { "old": "1.5,1.35 stand neutral face:front", "lamp": "1,1.6", "bench": "2.9,1.4" },
+      "cam": "wide old push"
+    },
+    {
+      "say": "She thought *nobody* noticed.",
+      "who": { "old": "| @nobody 3,1.35 sit sad face:left", "lamp": "", "bench": "" },
+      "cam": "mid old"
+    },
+    {
+      "say": ["But every night, a tired stranger walked home past it,", "and felt a little *less alone*."],
+      "who": { "old": "3,1.35 sit sad face:left", "lamp": "", "bench": "", "sam": "-7,0>-1,0 walk sad | @felt -1,0 stand happy look:old" },
+      "fx": "blur",
+      "cam": "full sam | @felt mid sam"
+    },
+    {
+      "say": "One night, she decided it didn't matter,",
+      "mood": "night>dark",
+      "sfx": "click@matter",
+      "who": { "old": "sit sad | @decided 1.6,1.3 stand sad face:front", "lamp": "| @matter gone", "bench": "", "sam": "-7,0>-3.5,0 walk neutral" },
+      "cam": "mid old | @matter wide old cut"
+    },
+    {
+      "say": ["and for the first time, he stopped.", "sam: Are you okay in there?"],
+      "music": "tense",
+      "who": { "old": "stand shock look:sam", "bench": "", "sam": "-3.5,0>0,0 walk worried | @stopped 0,0 stand worried look:old" },
+      "cam": "full sam old | @Are mid sam old"
+    },
+    {
+      "say": ["old: You noticed?", "sam: Every single night."],
+      "music": "hopeful",
+      "mood": "dark>dawn",
+      "who": { "old": "stand cry look:sam | @Every stand happy look:sam", "bench": "", "sam": "0,0 stand happy look:old", "lamp": "| @Every 1,1.6" },
+      "sfx": "magic@Every",
+      "fx": "thread:sam:old@Every",
+      "cam": "mid sam old push"
+    },
+    {
+      "say": "The small thing you do may be *somebody's* way home.",
+      "end": "KEEP YOUR/LIGHT ON.",
+      "who": { "old": "wave happy face:front", "lamp": "", "bench": "", "sam": "wave happy face:front" },
+      "fx": "leaves",
+      "cam": "wide sam old crane"
+    }
+  ],
+  "post": "You never know who is walking home by your light. 🏮\n\nWhose light did you notice?\n\n#stickman #animation #kindness #shorts"
+}

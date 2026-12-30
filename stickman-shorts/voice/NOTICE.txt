@@ -1,0 +1,3 @@
+model.onnx, voices.npz, vocab.json, dict.json: Kitten TTS 2 Nano (English, int8) by KittenML,
+https://huggingface.co/KittenML/kitten-tts-2-nano - Apache License 2.0 (see LICENSE.txt).
+voices.npz was modified: trimmed to 360 rows and stored as float16. Other files are unmodified.

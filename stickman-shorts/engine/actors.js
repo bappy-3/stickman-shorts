@@ -76,12 +76,14 @@ export function parseLook(str, warn, name) {
     else if (m && m[1] === 'kid') look.size *= .72;
     else if (m && m[1] === 'giant') look.size *= 1.9;
     else if (m && m[1] === 'skin') look.skin = m[2];
+    else if (m && (m[1] === 'shirt' || m[1] === 'pants')) look[m[1]] = m[2] || (m[1] === 'shirt' ? '#3f6fd0' : '#3a3f55');
+    else if (/^voice:\w+$/.test(tok)) continue;
     else if (m && ITEMS[m[1]] !== undefined) look.items[m[1]] = m[2] || ITEMS[m[1]];
     else warn(`cast "${name}": unknown word "${tok}" (use hero person kid giant skin#hex s1.2 ${Object.keys(ITEMS).join(' ')})`);
   }
   return look;
 }
-export const ITEMS = { scarf: '#2fd4c4', cap: '#3f8cff', beanie: '#ff7a3d', nightcap: '#8fd3ff', crown: '#ffd23f', hardhat: '#ffcc22', bow: '#ff5fa2', tie: '#e8414f', cape: '#8c4dff', glasses: '#1b1b22', hair: '#3a2620', ponytail: '#6a3d22', bag: '#c2723b' };
+export const ITEMS = { scarf: '#2fd4c4', cap: '#3f8cff', beanie: '#ff7a3d', nightcap: '#8fd3ff', crown: '#ffd23f', hardhat: '#ffcc22', bow: '#ff5fa2', tie: '#e8414f', cape: '#8c4dff', glasses: '#1b1b22', hair: '#3a2620', ponytail: '#6a3d22', bun: '#6a3d22', bag: '#c2723b' };
 
 // local body coordinates: [forward, up, side]
 export function solve(q) {
@@ -156,13 +158,19 @@ export function drawFigure(pen, W, a) {
   const limb = (chain, col, w) => pen.tube(chain.map(k => P[k]), w * px, col, !!a.look.hero || px > 60);
   const near = view.depth(...W.sl) < view.depth(...W.sr) ? 'l' : 'r', far = near === 'l' ? 'r' : 'l';
   const faceVec = [C(a.face), S(a.face)];
+  const cloth = (hex, side) => { const c = hex ? pen.col(hex, depth, glow) : skin; return side === far ? mix(c, INK, .14) : c; };
+  const arm = side => {
+    limb(['s' + side, 'e' + side, 'h' + side], cloth(a.look.shirt, side), a.look.shirt ? .11 : side === near ? .1 : .095);
+    if (a.look.shirt) pen.ball(P['h' + side][0], P['h' + side][1], .062 * px, side === far ? shade : skin, false);
+  };
+  const leg = side => limb(['p' + side, 'k' + side, 'f' + side, 't' + side], cloth(a.look.pants, side), a.look.pants ? .13 : side === near ? .115 : .11);
   const items = a.look.items;
   if (items.cape) cape(pen, W, a, depth, glow);
-  limb(['s' + far, 'e' + far, 'h' + far], shade, .095);
-  limb(['p' + far, 'k' + far, 'f' + far, 't' + far], shade, .11);
-  limb(['neck', 'hip'], skin, .125);
-  if (items.bag) { const b = [W.neck[0] - faceVec[0] * .2 * size, (W.neck[1] + W.hip[1]) / 2, W.neck[2] - faceVec[1] * .2 * size], q = view.p(...b); if (q) pen.ball(q[0], q[1], .15 * px, pen.col(items.bag, depth, glow), false); }
-  limb(['p' + near, 'k' + near, 'f' + near, 't' + near], skin, .115);
+  arm(far);
+  leg(far);
+  limb(['neck', 'hip'], cloth(a.look.shirt, near), a.look.shirt ? .2 : .125);
+  if (items.bag) { const b = [W.neck[0] - faceVec[0] * .2 * size, (W.neck[1] + W.hip[1]) / 2, W.neck[2] - faceVec[1] * .2 * size], q = view.p(...b); if (q) pen.tube([[q[0], q[1] - .08 * px], [q[0], q[1] + .08 * px]], .22 * px, pen.col(items.bag, depth, glow), false); }
+  leg(near);
   if (items.tie) pen.tube([P.neck, [lerp(P.neck[0], P.hip[0], .6), lerp(P.neck[1], P.hip[1], .6)]], .055 * px, pen.col(items.tie, depth, glow), false);
 
   const [hx, hy] = P.head, r = .215 * px;
@@ -172,7 +180,7 @@ export function drawFigure(pen, W, a) {
   if (!headBehind) face(pen, W, a, P, r);
   headwear(pen, items, hx, hy, r, depth, glow, faceScreen(view, W, a), a);
   if (items.scarf) scarf(pen, W, a, P, px, pen.col(items.scarf, depth, Math.max(glow, .5)));
-  limb(['s' + near, 'e' + near, 'h' + near], skin, .1);
+  arm(near);
   if (a.phone) {
     const x = (P.hl[0] + P.hr[0]) / 2, y = (P.hl[1] + P.hr[1]) / 2;
     pen.glow(x, y, px * .5, [140, 200, 255], .45);
@@ -238,6 +246,10 @@ function headwear(pen, items, x, y, r, depth, glow, dir, a) {
   const fill = color => { g.fillStyle = css(pen.col(color, depth, glow)); g.fill(); g.lineJoin = 'round'; g.lineWidth = Math.max(1, r * .1); g.strokeStyle = css(INK); g.stroke(); };
   const dome = (lift = 0) => { g.beginPath(); g.arc(x, y - lift * r, r * 1.04, PI * 1.02, PI * 1.98); g.closePath(); };
   if (items.hair) { g.beginPath(); g.arc(x, y, r * 1.08, PI * 1.05, PI * 1.95); g.quadraticCurveTo(x + fx * r * .3, y - r * .35, x - r, y - r * .3); g.closePath(); fill(items.hair); }
+  if (items.bun) {
+    g.beginPath(); g.arc(x - fx * r * .35, y - r * 1.18, r * .42, 0, 7); fill(items.bun);
+    g.beginPath(); g.arc(x, y, r * 1.1, PI * .92, PI * 2.08); g.quadraticCurveTo(x + fx * r * .2, y - r * .5, x - r * 1.06, y + r * .27); g.closePath(); fill(items.bun);
+  }
   if (items.cap) { dome(.12); fill(items.cap); g.beginPath(); g.ellipse(x + fx * r * 1.05, y - r * .4, r * .7, r * .16, fx * .1, 0, 7); fill(items.cap); }
   if (items.beanie) { dome(.22); fill(items.beanie); g.beginPath(); g.rect(x - r * 1.05, y - r * .55, r * 2.1, r * .3); fill(items.beanie); g.beginPath(); g.arc(x, y - r * 1.35, r * .24, 0, 7); fill('#ffffff'); }
   if (items.hardhat) { dome(.2); fill(items.hardhat); g.beginPath(); g.rect(x - r * 1.28, y - r * .46, r * 2.56, r * .24); fill(items.hardhat); }

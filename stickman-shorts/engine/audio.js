@@ -125,7 +125,7 @@ function toWav(buf) {
   return new Blob([out], { type: 'audio/wav' });
 }
 
-// plan = {total, music: [{name,t0,t1}], ambient: [{kind,t0,t1}], events: [{t, sfx}], bubbles: [{t, text, pitch}]}
+// plan = {voices: [{file, t, d}], total, music: [{name,t0,t1}], ambient: [{kind,t0,t1}], events: [{t, sfx}], bubbles: [{t, text, pitch}]}
 export async function renderAudio(plan) {
   C = new OfflineAudioContext(2, Math.ceil(plan.total * SR), SR);
   noiseBuf = C.createBuffer(1, SR * 4, SR); brownBuf = C.createBuffer(1, SR * 4, SR);
@@ -143,9 +143,16 @@ export async function renderAudio(plan) {
   musBus = gain(.62, master); musBus.connect(gain(.6, verb));
   ambBus = gain(.55, master);
   // duck the score under effects and speech
-  for (const e of [...plan.events.filter(e => !['step', 'click'].includes(e.sfx)), ...plan.bubbles]) {
+  const spoken = t => (plan.voices || []).some(v => t > v.t - .8 && t < v.t + v.d + .3);
+  for (const e of [...plan.events.filter(e => !['step', 'click'].includes(e.sfx)), ...plan.bubbles].filter(e => !spoken(e.t))) {
     const t = Math.max(0, e.t);
     musBus.gain.setTargetAtTime(.34, t, .04); musBus.gain.setTargetAtTime(.62, t + .7, .25);
+  }
+  const voxBus = gain(1.25, master); voxBus.connect(gain(.08, verb));
+  for (const v of plan.voices || []) {
+    const data = await (await fetch('/' + v.file)).arrayBuffer(), s = C.createBufferSource();
+    s.buffer = await C.decodeAudioData(data); s.connect(voxBus); s.start(v.t);
+    musBus.gain.setTargetAtTime(.22, Math.max(0, v.t - .1), .08); musBus.gain.setTargetAtTime(.62, v.t + v.d + .15, .3);
   }
   for (const m of plan.music) score(m.name, m.t0, m.t1);
   for (const a of plan.ambient) ambience(a.kind, a.t0, a.t1);

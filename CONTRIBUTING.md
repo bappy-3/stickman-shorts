@@ -16,6 +16,8 @@ Thanks for helping. Bug reports, new scenery, props, actions, sounds, better exa
 | `stickman-shorts/engine/world.js` | Projection, moods, drawing primitives, props, sets |
 | `stickman-shorts/engine/audio.js` | Sound effects, ambience, music, mix |
 | `stickman-shorts/scripts/make.py` | The Python driver: browser, checks, ffmpeg |
+| `stickman-shorts/scripts/narrate.py` | Speaks the lines and fits shot lengths to them |
+| `stickman-shorts/scripts/voice.py`, `voice/` | The offline narrator and its model |
 | `tools/` | Checks and zip building |
 
 Every frame is a pure function of time, so frames can render in any order and on several workers. Don't keep state between frames and don't use `Math.random()`; use `hash()`.

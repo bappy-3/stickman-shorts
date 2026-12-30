@@ -16,10 +16,36 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from narrate import narrate
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE = os.path.realpath(os.path.join(HERE, '..', 'engine'))
 CACHE = os.path.join(os.path.expanduser('~'), '.cache', 'stickman-shorts')
-TYPES = {'html': 'text/html', 'js': 'text/javascript', 'woff2': 'font/woff2'}
+TYPES = {'wav': 'audio/wav', 'html': 'text/html', 'js': 'text/javascript', 'woff2': 'font/woff2'}
+
+
+def bootstrap():
+    """The narrator needs numpy and onnxruntime: use them if present, else a private venv."""
+    try:
+        import numpy  # noqa: F401
+        import onnxruntime  # noqa: F401
+        return True
+    except ImportError:
+        pass
+    if os.environ.get('SS_BOOT'):
+        sys.exit('Voice setup failed: numpy or onnxruntime is missing.')
+    venv = os.path.join(CACHE, 'venv')
+    python = os.path.join(venv, 'Scripts' if os.name == 'nt' else 'bin', 'python')
+    if not os.path.exists(python):
+        subprocess.run([sys.executable, '-m', 'venv', venv], check=True)
+    if subprocess.run([python, '-c', 'import numpy, onnxruntime'], capture_output=True).returncode:
+        print('Setting up the narrator (first run only) ...', flush=True)
+        install = subprocess.run([python, '-m', 'pip', 'install', '-q', '--disable-pip-version-check',
+                                  'numpy', 'onnxruntime', 'imageio-ffmpeg'], capture_output=True, text=True)
+        if install.returncode:
+            print('WARNING: could not install the narrator (no PyPI access). Continuing with captions only.', flush=True)
+            return False
+    sys.exit(subprocess.run([python, *sys.argv], env={**os.environ, 'SS_BOOT': '1'}).returncode)
 
 
 def ffmpeg():
@@ -27,6 +53,11 @@ def ffmpeg():
     found = shutil.which('ffmpeg')
     if found:
         return found
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except ImportError:
+        pass
     venv = os.path.join(CACHE, 'venv')
     python = os.path.join(venv, 'Scripts' if os.name == 'nt' else 'bin', 'python')
     ask = [python, '-c', 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())']
@@ -94,8 +125,9 @@ class Server:
                     return self.send(json.dumps(server.film).encode(), 'application/json')
                 if path == '/todo':
                     return self.send(json.dumps(server.todo.get(query, [])).encode(), 'application/json')
-                file = os.path.realpath(os.path.join(ENGINE, path.lstrip('/')))
-                if not file.startswith(ENGINE + os.sep) or not os.path.isfile(file):
+                root = os.path.realpath(server.work) if path.startswith('/v/') else ENGINE
+                file = os.path.realpath(os.path.join(root, path.lstrip('/')))
+                if not file.startswith(root + os.sep) or not os.path.isfile(file):
                     return self.send(code=404)
                 with open(file, 'rb') as f:
                     self.send(f.read(), TYPES.get(file.rsplit('.', 1)[-1], 'application/octet-stream'))
@@ -215,12 +247,18 @@ def main():
     shape = str(story.get('format', 'shorts')).lower()
     if shape not in ('shorts', 'normal'):
         sys.exit('"format" must be "shorts" (9:16) or "normal" (16:9)')
-    total, notes = check(story)
     W, H = (1080, 1920) if shape == 'shorts' else (1920, 1080)
     out = os.path.abspath(opt.out or os.path.splitext(opt.story)[0] + '_video')
     work = os.path.join(out, '.work')
     frames = os.path.join(work, 'f')
     os.makedirs(frames, exist_ok=True)
+    spoken = []
+    if any(s.get('say') for s in story['shots']):
+        if str(story.get('voice', 'narrator')).lower() != 'none' and not bootstrap():
+            story['voice'] = 'none'
+        narrate(story, work, spoken)
+    total, notes = check(story)
+    notes += spoken
     film = {'story': story, 'W': W, 'H': H, 'fps': opt.fps}
     exe = browser()
 

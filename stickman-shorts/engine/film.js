@@ -16,9 +16,20 @@ await document.fonts.load('900 60px Montserrat').catch(() => { });
 const SIZES = { xclose: 1.25, close: .74, mid: .46, full: .3, wide: .17, epic: .07 };
 const ANGLES = { iso: [-.4, .28], front: [0, .16], side: [-.95, .2], low: [-.42, .05], high: [-.55, .52], top: [-.3, .98], behind: [.55, .24] };
 const MOVES = ['push', 'pull', 'orbit', 'crane', 'static', 'shake'];
-const FX = ['flash', 'fadein', 'fadeout', 'black', 'red', 'shake', 'speed', 'rain', 'snow', 'embers', 'dust', 'leaves', 'confetti', 'hearts', 'lightning', 'circle', 'slowmo'];
+const FX = ['flash', 'fadein', 'fadeout', 'black', 'red', 'shake', 'speed', 'rain', 'snow', 'embers', 'dust', 'leaves', 'confetti', 'hearts', 'lightning', 'circle', 'slowmo', 'blur', 'thread'];
 const VERBS = ['ring', 'swing', 'open', 'grow', 'spin', 'gone'];
-const CUE = /^@([\d.]+)$/;
+const CUE = /^@(.+)$/;
+const norm = w => w.toLowerCase().replace(/[^\p{L}\p{N}']/gu, '');
+// "@1.5" = seconds into the shot, "@word" = the moment that word is spoken
+function cue(shot, v) {
+  if (/^[\d.]+$/.test(v)) return +v;
+  for (const l of shot.lines || []) {
+    const w = l.words.find(w => norm(w[0]) === norm(v));
+    if (w) return Math.max(0, l.start + w[1] - .05);
+  }
+  warn(`shot ${shot.n}: cue @${v} is not a number or a word spoken in that shot`);
+  return shot.d * .5;
+}
 
 // "a | @1.5 b" -> [{at: 0, tk: ['a']}, {at: 1.5, tk: ['b']}]
 function segments(shot, str, what) {
@@ -26,7 +37,7 @@ function segments(shot, str, what) {
     const tk = s.trim().split(/\s+/).filter(Boolean);
     let at = 0;
     const m = (tk[0] || '').match(CUE);
-    if (m) { at = +m[1]; tk.shift(); }
+    if (m) { at = cue(shot, m[1]); tk.shift(); }
     else if (i) warn(`shot ${shot.n}: ${what} segment ${i + 1} needs a time like "@1.5" at the start`);
     if (at >= shot.d) warn(`shot ${shot.n}: ${what} cue @${at} is after the shot ends (${shot.d}s)`);
     return { at: clamp(at, 0, shot.d), tk };
@@ -35,7 +46,7 @@ function segments(shot, str, what) {
 // "name@1.2" lists
 const cued = (shot, str) => String(str || '').split(/[\s,]+/).filter(Boolean).map(s => {
   const [name, at] = s.split('@');
-  return { name, at: clamp(+(at || 0), 0, shot.d) };
+  return { name, at: clamp(at ? cue(shot, at) : 0, 0, shot.d) };
 });
 
 let T = 0;
@@ -62,6 +73,7 @@ const looks = {};
 for (const n in cast) { looks[n] = parseLook(cast[n], warn, n); looks[n].seed = hash(Object.keys(looks).length); }
 
 const vec = str => { const a = str.split(',').map(Number); return a.length > 2 ? a : [a[0], 0, a[1]]; };
+const hasPose = tokens => tokens.some(t => ACT[t] && !EMO.includes(t));
 const isPos = t => /^-?[\d.]+(,-?[\d.]+){1,2}(>-?[\d.]+(,-?[\d.]+){1,2})?$/.test(t);
 const DIRS = { right: 0, left: PI, back: PI / 2, front: -PI / 2 };
 const state = {}; // name -> keys
@@ -88,8 +100,11 @@ for (const s of shots) {
         else if (tok === 'gone') k.gone = true;
         else if (tok === '+phone') k.phone = true;
         else if (tok === '-') k.phone = false;
-        else if (kind === 'actor' && ACT[tok]) k.action = tok;
-        else if (kind === 'actor' && EMO.includes(tok)) k.emo = tok;
+        else if (kind === 'actor' && EMO.includes(tok)) {
+          k.emo = tok;
+          // "sad", "cry" and "scared" are also poses: only when no other action is given
+          if (ACT[tok] && !hasPose(seg.tk)) k.action = tok;
+        } else if (kind === 'actor' && ACT[tok]) k.action = tok;
         else if (kind === 'prop' && VERBS.includes(tok)) k.verb = tok;
         else warn(`shot ${s.n}: ${name}: unknown word "${tok}"`);
       }
@@ -135,8 +150,8 @@ const crowds = [];
           else if (tok.startsWith('wave=')) k.wave = +tok.slice(5);
           else if (tok.startsWith('face:') && DIRS[tok.slice(5)] !== undefined) k.face = tok.slice(5);
           else if (PROPS[tok]) c.seat = tok;
+          else if (EMO.includes(tok)) { k.emo = tok; if (ACT[tok] && !hasPose(seg.tk)) k.action = tok; }
           else if (ACT[tok]) k.action = tok;
-          else if (EMO.includes(tok)) k.emo = tok;
           else if (tok === '+phone') k.phone = true;
           else if (tok === '-') k.phone = false;
           else warn(`shot ${s.n}: ${name}: unknown word "${tok}"`);
@@ -189,23 +204,30 @@ function actorAt(name, t) {
 }
 
 // ---------- auto sound ----------
-const events = [], bubbles = [];
-const bubbleList = [];
-shots.forEach(s => {
-  const list = [].concat(s.say || []);
-  let next = .25;
-  for (const line of list) {
-    const m = String(line).match(/^(?:@([\d.]+)\s+)?(crowd:\w+|[\w#]+):\s*(.+)$/);
-    if (!m) { warn(`shot ${s.n}: say lines look like "@1.2 name: Words"`); continue; }
-    const [, at, name, text] = m;
-    if (!cast[name] && !name.startsWith('crowd')) warn(`shot ${s.n}: speaker "${name}" is not in cast`);
-    const t = s.t0 + (at !== undefined ? +at : next), d = clamp(.75 + text.length * .06, 1.1, 3);
-    next = t - s.t0 + d + .1;
-    if (t + .6 > s.t0 + s.d) warn(`shot ${s.n}: "${text}" starts too late to be read`);
-    if (text.length > 34) warn(`shot ${s.n}: bubble "${text}" is too long, keep it under 34 characters`);
-    bubbleList.push({ t0: t, t1: Math.min(t + d, s.t0 + s.d), name, text: text.toUpperCase() });
-    bubbles.push({ t, text, pitch: name.startsWith('crowd') ? 115 : 150 + hash(Object.keys(cast).indexOf(name) + 2) * 190 });
+const events = [], bubbles = [], voices = [];
+const bubbleList = [], captions = [];
+// narrator words appear a phrase at a time; characters speak in bubbles
+function addCaptions(line, t0) {
+  let chunk = [];
+  const flush = () => { if (chunk.length) captions.push({ words: chunk, t0: chunk[0].t, t1: chunk[chunk.length - 1].end + .25 }); chunk = []; };
+  for (const [w, a, b, hot] of line.words) {
+    chunk.push({ text: w, t: t0 + a, end: t0 + b, hot });
+    if (/[.!?,;:]$/.test(w) || chunk.length >= 4 || chunk.map(c => c.text).join(' ').length > 18) flush();
   }
+  flush();
+}
+shots.forEach(s => {
+  for (const line of s.lines || []) {
+    const t = s.t0 + line.start, name = line.who;
+    if (line.file) voices.push({ file: line.file, t, d: line.d });
+    if (name === 'narrator') { addCaptions(line, t); continue; }
+    const text = line.text.replace(/\*/g, '');
+    bubbleList.push({ t0: t, t1: Math.min(t + line.d + .5, s.t0 + s.d), talk: line.d, name, text: text.toUpperCase() });
+    if (text.length > 34) warn(`shot ${s.n}: bubble "${text}" is too long, keep it under 34 characters`);
+    if (line.file) events.push({ t: t - .05, sfx: 'pop' });
+    else bubbles.push({ t, text, pitch: name.startsWith('crowd') ? 115 : 150 + hash(Object.keys(cast).indexOf(name) + 2) * 190 });
+  }
+  captions.forEach((c, i) => { if (captions[i + 1]) c.t1 = Math.min(c.t1, captions[i + 1].t0); });
   for (const c of cued(s, s.sfx)) { if (!SFX[c.name]) warn(`shot ${s.n}: unknown sfx "${c.name}" (use ${Object.keys(SFX).join(' ')})`); else events.push({ t: s.t0 + c.at, sfx: c.name }); }
   s.fxList = cued(s, s.fx);
   for (const f of s.fxList) {
@@ -237,7 +259,7 @@ const spans = (key, value) => shots.reduce((out, s) => {
   if (last && last[key] === v) last.t1 = s.t0 + s.d; else out.push({ [key]: v, t0: s.t0, t1: s.t0 + s.d });
   return out;
 }, []);
-const audioPlan = { total, events, bubbles, music: spans('name', s => s.music), ambient: spans('kind', s => SETS[s.set].ambient) };
+const audioPlan = { total, events, bubbles, voices, music: spans('name', s => s.music), ambient: spans('kind', s => SETS[s.set].ambient) };
 
 // ---------- camera ----------
 const cams = [];
@@ -378,6 +400,31 @@ function bubble(pen, b, t, head, top) {
   lines.forEach((l, i) => g.fillText(l, x, y + (i - (lines.length - 1) / 2) * px * 1.16 + 3 * u));
   g.restore();
 }
+function caption(pen, c, t, low) {
+  const { g } = pen, u = pen.u, tall = H > W, px = (tall ? 74 : 62) * u, max = W * (tall ? .84 : .7);
+  font(g, px);
+  const gap = px * .3, rows = [[]];
+  let wide = 0;
+  for (const w of c.words) {
+    const size = g.measureText(w.text.toUpperCase()).width;
+    if (wide + size > max && rows[rows.length - 1].length) { rows.push([]); wide = 0; }
+    rows[rows.length - 1].push({ ...w, size }); wide += size + gap;
+  }
+  // up top, unless a title, sign or end card is there
+  const y0 = H * (low === 'end' ? (tall ? .66 : .72) : low ? (tall ? .74 : .84) : (tall ? .17 : .14)) - (rows.length - 1) * px * .6;
+  rows.forEach((row, i) => {
+    let x = W / 2 - (row.reduce((a, w) => a + w.size, 0) + gap * (row.length - 1)) / 2;
+    for (const w of row) {
+      const age = t - w.t;
+      if (age >= -.03) {
+        g.save(); g.translate(x + w.size / 2, y0 + i * px * 1.2); const k = .7 + .3 * pop((age + .03) / .16); g.scale(k, k);
+        outlined(g, w.text.toUpperCase(), 0, 0, px, w.hot ? '#ffd23f' : '#fff', max);
+        g.restore();
+      }
+      x += w.size + gap;
+    }
+  });
+}
 function endCard(pen, shot, t) {
   const { g } = pen, u = pen.u, age = t - shot.t0;
   g.save();
@@ -424,6 +471,10 @@ function render(t) {
 
   ctx.save();
   set.back(pen);
+  if (has('blur')) { // soft focus on the far scenery
+    bctx.drawImage(canvas, 0, 0, bloom.width, bloom.height);
+    ctx.imageSmoothingQuality = 'high'; ctx.drawImage(bloom, 0, 0, W, H);
+  }
   sctx.clearRect(0, 0, W, H);
   const items = [], heads = {};
   const onScreen = (x, y, z, r) => { const p = view.p(x, y, z); return p && p[0] > -r * p[2] && p[0] < W + r * p[2] && p[1] > -r * p[2] && p[1] < H + r * 2 * p[2]; };
@@ -447,7 +498,7 @@ function render(t) {
     if (kind === 'actor') {
       const a = actorAt(name, at);
       if (!a || a.k.gone) continue;
-      const talk = bubbleList.some(b => b.name === name && t >= b.t0 && t < b.t0 + Math.min(1.3, b.t1 - b.t0));
+      const talk = bubbleList.some(b => b.name === name && t >= b.t0 && t < b.t0 + b.talk);
       const W3 = person(a.pos, a.pose, a.angle, looks[name], { emo: a.k.emo, talk, speed: a.speed, phone: a.k.phone || a.k.action === 'phone' || a.k.action === 'scroll', scale: a.k.size }, -.35);
       if (W3) heads[name] = view.p(...W3.head);
     } else if (kind === 'prop') {
@@ -503,6 +554,22 @@ function render(t) {
   if (auto) particles(pen, shot.set === 'conveyor' && m.low[0] > m.low[2] ? 'embers' : auto, at);
   for (const k of ['rain', 'snow', 'embers', 'leaves', 'confetti', 'hearts', 'speed', 'dust']) if (has(k) && k !== auto) particles(pen, k, at);
 
+  // glowing thread between two people
+  for (const fx of shot.fxList) {
+    const [kind, a, b] = fx.name.split(':');
+    if (kind !== 'thread' || !heads[a] || !heads[b] || t - shot.t0 < fx.at) continue;
+    const from = heads[a], to = heads[b], k = smooth((t - shot.t0 - fx.at) / .9), pts = [];
+    for (let i = 0; i <= 30 * k; i++) {
+      const q = i / 30;
+      pts.push([lerp(from[0], to[0], q), lerp(from[1] + from[2] * .6, to[1] + to[2] * .6, q) + Math.sin(q * PI) * from[2] * .3 + Math.sin(q * 9 + at * 3) * 7 * pen.u]);
+    }
+    if (pts.length < 2) continue;
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    for (const [w, alpha] of [[18, .12], [8, .3], [3, .95]]) { pen.path(pts, false); ctx.lineWidth = w * pen.u; ctx.strokeStyle = `rgba(255,205,110,${alpha})`; ctx.stroke(); }
+    ctx.globalCompositeOperation = 'source-over';
+    const end = pts[pts.length - 1]; pen.glow(end[0], end[1], 36 * pen.u, [255, 230, 160], .8);
+  }
+
   // bloom: a blurred copy added back on top
   bctx.filter = 'brightness(.62) contrast(2.2) blur(3px)'; bctx.drawImage(canvas, 0, 0, bloom.width, bloom.height); bctx.filter = 'none';
   ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .3; ctx.drawImage(bloom, 0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -519,6 +586,8 @@ function render(t) {
   for (const b of bubbleList) if (t >= b.t0 && t < b.t1) bubble(pen, b, t, heads[b.name], top);
   if (shot.card) card(pen, shot, t);
   if (shot.end) endCard(pen, shot, t);
+  const words = captions.find(c => t >= c.t0 - .03 && t < c.t1);
+  if (words) caption(pen, words, t, shot.end ? 'end' : shot.card || shot.sign);
 
   const fill = (color, a) => { if (a > 0) { ctx.globalAlpha = clamp(a); ctx.fillStyle = color; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; } };
   for (const f of shot.fxList) {
